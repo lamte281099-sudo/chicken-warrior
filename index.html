@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111827">
+<title>Chicken Warrior 0.4</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#101522;color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:auto;background:linear-gradient(160deg,#202c42,#0e1420)}
+header{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:#0b1020;border-bottom:1px solid #35445e}
+h1{font-size:18px;margin:0;letter-spacing:1px}small{color:#aab8cc}
+.pill{background:#26364e;padding:6px 10px;border-radius:20px;font-size:12px}
+#stats{display:flex;gap:7px;flex-wrap:wrap;padding:8px 12px}
+.stat{background:#1a2639;border:1px solid #35445e;border-radius:10px;padding:6px 9px;font-size:12px;flex:1;min-width:65px}
+#scene{position:relative;flex:1;min-height:240px;overflow:hidden;background:linear-gradient(#253e5c 0%,#6b8495 65%,#283b38 66%,#182a28 100%)}
+canvas{width:100%;height:100%;display:block}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#080d16c9;text-align:center;padding:24px}
+.panel{max-width:360px;background:#172338;border:1px solid #71839c;border-radius:18px;padding:22px;box-shadow:0 15px 50px #0008}
+.panel h2{margin:0 0 8px;font-size:25px}.panel p{color:#c3cede;font-size:14px;line-height:1.5}
+button{border:0;border-radius:12px;background:#d5a94e;color:#1b1b1b;font-weight:800;padding:12px 15px;font-size:14px}
+button.secondary{background:#334761;color:#fff}
+#bottom{padding:10px 12px 14px;background:#0b1020;border-top:1px solid #35445e}
+#controls{display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1fr 1fr;gap:7px}
+.ctrl{height:58px;background:#26364e;color:#fff;border:1px solid #50627d;border-radius:14px;font-size:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;user-select:none}
+.ctrl b{font-size:20px}.ctrl.attack{background:#a94b3c}.ctrl.skill{background:#4a548c}
+#skills{display:flex;gap:7px;margin-top:7px}.skill{flex:1;height:43px;background:#343c75;color:#fff;border:1px solid #6e78b4;font-size:11px;padding:4px}
+#menu{display:flex;gap:8px;padding:8px 12px;background:#111a2a}.menuBtn{flex:1;background:#26364e;color:#fff;padding:9px}.menuBtn.active{background:#d5a94e;color:#1b1b1b}
+#gear{padding:12px;display:none;overflow:auto;flex:1}.item{background:#1b2a40;border:1px solid #405571;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}.item strong{display:block}.item small{display:block;margin-top:3px}
+#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0a1220dd;padding:7px 12px;border-radius:20px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+</style></head>
+<body><div id="app">
+<header><div><h1>🐔 CHICKEN WARRIOR</h1><small>Version 0.4 · Silver Knight</small></div><span class="pill">ENDLESS WAR</span></header>
+<div id="stats">
+<div class="stat">❤️ HP <b id="hp">100</b></div><div class="stat">⚔️ ATK <b id="atk">15</b></div><div class="stat">🛡 DEF <b id="def">5</b></div><div class="stat">⭐ LV <b id="lv">1</b></div><div class="stat">🪙 <b id="gold">0</b></div>
+</div>
+<div id="menu"><button class="menuBtn active" id="fightTab">⚔️ Chiến đấu</button><button class="menuBtn" id="gearTab">🎒 Trang bị</button></div>
+<div id="scene"><canvas id="game"></canvas><div id="toast"></div><div id="overlay"><div class="panel"><h2>Giải cứu công chúa!</h2><p>Đội quân heo đang tràn tới. Hãy chiến đấu, kiếm vàng và nâng cấp hiệp sĩ gà của bạn.</p><button id="start">BẮT ĐẦU CHIẾN ĐẤU</button></div></div></div>
+<div id="gear">
+<div class="item"><div><strong>🛡 Giáp hiệp sĩ bạc</strong><small>Trang bị khởi đầu · +5 phòng thủ</small></div><span class="pill">ĐANG MẶC</span></div>
+<div class="item"><div><strong>⚔️ Đại kiếm thép</strong><small>Tăng 8 sát thương</small></div><button id="buySword">🪙 80</button></div>
+<div class="item"><div><strong>🛡 Giáp bóng đêm</strong><small>Tăng 12 phòng thủ</small></div><button id="buyArmor">🪙 100</button></div>
+<div class="item"><div><strong>✨ Nâng cấp sức mạnh</strong><small>Tăng 3 sát thương mỗi lần</small></div><button id="upgrade">🪙 50</button></div>
+</div>
+<div id="bottom"><div id="controls">
+<div class="ctrl" id="left"><b>◀</b>TRÁI</div><div class="ctrl" id="right"><b>▶</b>PHẢI</div><div class="ctrl" id="jump"><b>⬆</b>NHẢY</div><div class="ctrl" id="guard"><b>🛡</b>ĐỠ</div><div class="ctrl attack" id="attack"><b>⚔</b>ĐÁNH</div>
+</div><div id="skills"><button class="skill" id="skill1">🔥 CHÉM LỬA</button><button class="skill" id="skill2">🌪 XOAY KIẾM</button><button class="skill" id="skill3">💥 XUNG KÍCH</button><button class="skill" id="heal">💚 HỒI MÁU</button></div></div>
+</div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W=800,H=420,run=false,tab='fight',frame=0;
+const p={x:150,y:0,vy:0,hp:100,max:100,atk:15,def:5,lv:1,xp:0,gold:0,face:1,guard:false,attack:0,skill:0};
+let enemies=[],kills=0,wave=1,spawn=0,moveL=false,moveR=false;
+function resize(){let r=c.getBoundingClientRect();c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;W=r.width;H=r.height;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);p.y=H-95}
+window.addEventListener('resize',resize);resize();
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function drawChicken(){let x=p.x,y=p.y;ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
+ // shadow
+ ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,5,35,8,0,0,7);ctx.fill();
+ // legs
+ ctx.strokeStyle='#d58b32';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-10,-18);ctx.lineTo(-12,0);ctx.moveTo(12,-18);ctx.lineTo(15,0);ctx.stroke();
+ // body
+ let g=ctx.createLinearGradient(-25,-75,25,-15);g.addColorStop(0,'#fff');g.addColorStop(1,'#cbd5df');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-43,28,37,0,0,7);ctx.fill();
+ // silver breastplate
+ let m=ctx.createLinearGradient(-22,-70,22,-25);m.addColorStop(0,'#f7fbff');m.addColorStop(.5,'#9eafc2');m.addColorStop(1,'#53677e');ctx.fillStyle=m;ctx.beginPath();ctx.moveTo(-21,-68);ctx.lineTo(20,-68);ctx.lineTo(23,-33);ctx.lineTo(0,-20);ctx.lineTo(-23,-33);ctx.closePath();ctx.fill();ctx.strokeStyle='#e4edf5';ctx.lineWidth=2;ctx.stroke();
+ // head
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-91,25,0,7);ctx.fill();
+ // comb
+ ctx.fillStyle='#c83f3f';ctx.beginPath();ctx.arc(-9,-115,8,0,7);ctx.arc(2,-119,9,0,7);ctx.arc(13,-114,7,0,7);ctx.fill();
+ // eye/beak
+ ctx.fillStyle='#18202d';ctx.beginPath();ctx.arc(9,-95,3,0,7);ctx.fill();ctx.fillStyle='#f1a62c';ctx.beginPath();ctx.moveTo(20,-88);ctx.lineTo(36,-83);ctx.lineTo(20,-77);ctx.fill();
+ // sword arm
+ ctx.strokeStyle='#dce8f2';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(16,-57);ctx.lineTo(30,-42);ctx.stroke();
+ ctx.strokeStyle='#eaf5ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(30,-42);ctx.lineTo(55,-98);ctx.stroke();ctx.strokeStyle='#9a6b37';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(24,-45);ctx.lineTo(39,-39);ctx.stroke();
+ if(p.guard){ctx.strokeStyle='#8ed8ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-55,48,-1.2,1.2);ctx.stroke()}
+ if(p.attack>0){ctx.strokeStyle='#fff2a6';ctx.lineWidth=6;ctx.beginPath();ctx.arc(25,-55,57,-1.2,.8);ctx.stroke()}
+ ctx.restore()}
+function drawPig(e){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,4,29,7,0,0,7);ctx.fill();
+let g=ctx.createLinearGradient(-20,-65,20,-10);g.addColorStop(0,'#ffb0a4');g.addColorStop(1,'#a94f58');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-35,27,31,0,0,7);ctx.fill();
+ctx.fillStyle='#f39a91';ctx.beginPath();ctx.arc(0,-67,23,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(24,-58,14,10,0,0,7);ctx.fill();
+ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-8,-71,5,0,7);ctx.arc(7,-71,5,0,7);ctx.fill();ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-7,-70,2,0,7);ctx.arc(8,-70,2,0,7);ctx.fill();
+ctx.fillStyle='#f8d6c8';ctx.beginPath();ctx.moveTo(-16,-85);ctx.lineTo(-25,-103);ctx.lineTo(-3,-91);ctx.fill();ctx.beginPath();ctx.moveTo(11,-89);ctx.lineTo(23,-103);ctx.lineTo(25,-81);ctx.fill();
+rounded(-20,-12,40,7,3,'#5a2931');ctx.restore()}
+function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#2c4969');sky.addColorStop(.65,'#8297a0');sky.addColorStop(.66,'#3e5946');sky.addColorStop(1,'#182d27');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#f6dca0';ctx.beginPath();ctx.arc(W-90,65,27,0,7);ctx.fill();
+for(let i=0;i<7;i++){let xx=(i*150-frame*.3)%(W+100);ctx.fillStyle='#243b42';ctx.beginPath();ctx.moveTo(xx,H-45);ctx.lineTo(xx+35,H-135);ctx.lineTo(xx+70,H-45);ctx.fill()}
+ctx.fillStyle='#283d30';ctx.fillRect(0,H-45,W,45);ctx.strokeStyle='#70815a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,H-45);ctx.lineTo(W,H-45);ctx.stroke();
+enemies.forEach(drawPig);drawChicken();
+ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText('WAVE '+wave+'  ·  HẠ GỤC '+kills,14,22);
+}
+function update(){if(!run)return;frame++;if(moveL){p.x=Math.max(40,p.x-3.5);p.face=-1}if(moveR){p.x=Math.min(W-45,p.x+3.5);p.face=1}
+p.y+=p.vy;p.vy+=.65;if(p.y>H-95){p.y=H-95;p.vy=0}
+if(p.attack>0)p.attack--;if(p.skill>0)p.skill--;
+spawn++;if(spawn>Math.max(45,110-wave*4)){spawn=0;enemies.push({x:W+35,y:H-85,hp:25+wave*7,max:25+wave*7,spd:1+wave*.12,hit:0})}
+enemies.forEach((e,i)=>{if(e.hit>0)e.hit--;if(e.x>p.x+15)e.x-=e.spd;else if(e.x<p.x-30)e.x+=e.spd*.3;else if(frame%45===0&&!p.guard){p.hp-=Math.max(2,5-p.def*.25);sync() }});
+enemies=enemies.filter(e=>{if(e.hp<=0){p.gold+=12;p.xp+=15;kills++;if(p.xp>=p.lv*60){p.xp=0;p.lv++;p.max+=10;p.hp=p.max;p.atk+=2;toast('LÊN CẤP '+p.lv+'!')}sync();if(kills%8===0)wave++;return false}return true});
+draw();if(p.hp<=0){run=false;document.getElementById('overlay').style.display='flex';document.querySelector('#overlay h2').textContent='Hiệp sĩ đã gục ngã';document.querySelector('#overlay p').textContent='Bạn hạ được '+kills+' tên heo. Hãy nâng cấp rồi thử lại!';document.getElementById('start').textContent='CHIẾN ĐẤU LẠI'}
+requestAnimationFrame(update)}
+function sync(){for(let [id,v] of Object.entries({hp:Math.max(0,Math.ceil(p.hp)),atk:p.atk,def:p.def,lv:p.lv,gold:p.gold}))document.getElementById(id).textContent=v}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,1200)}
+function hit(dmg,range=100){let n=0;enemies.forEach(e=>{if(Math.abs(e.x-p.x)<range){e.hp-=dmg;n++}});p.attack=12;if(n===0)toast('Chưa có mục tiêu trong tầm!')}
+function start(){p.hp=p.max;p.x=150;p.y=H-95;enemies=[];kills=0;wave=1;spawn=0;run=true;document.getElementById('overlay').style.display='none';requestAnimationFrame(update);sync()}
+document.getElementById('start').onclick=start;
+function hold(id,on,off){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();on()});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,e=>{if(off)off()}))}
+hold('left',()=>moveL=true,()=>moveL=false);hold('right',()=>moveR=true,()=>moveR=false);
+document.getElementById('jump').onclick=()=>{if(p.y>=H-96)p.vy=-12};
+hold('guard',()=>p.guard=true,()=>p.guard=false);hold('attack',()=>{if(run)hit(p.atk)});
+document.getElementById('skill1').onclick=()=>{if(run){hit(p.atk*2,180);toast('CHÉM LỬA!')}};
+document.getElementById('skill2').onclick=()=>{if(run){hit(p.atk*1.5,220);toast('XOAY KIẾM!')}};
+document.getElementById('skill3').onclick=()=>{if(run){p.x=Math.min(W-60,p.x+90);hit(p.atk*2.5,160);toast('XUNG KÍCH!')}};
+document.getElementById('heal').onclick=()=>{if(run&&p.gold>=30){p.gold-=30;p.hp=Math.min(p.max,p.hp+35);sync();toast('+35 HP')}else toast('Cần 30 vàng để hồi máu')};
+document.getElementById('fightTab').onclick=()=>showTab('fight');document.getElementById('gearTab').onclick=()=>showTab('gear');
+function showTab(t){tab=t;document.getElementById('scene').style.display=t==='fight'?'block':'none';document.getElementById('bottom').style.display=t==='fight'?'block':'none';document.getElementById('stats').style.display='flex';document.getElementById('gear').style.display=t==='gear'?'block':'none';document.getElementById('fightTab').classList.toggle('active',t==='fight');document.getElementById('gearTab').classList.toggle('active',t==='gear')}
+document.getElementById('buySword').onclick=()=>{if(p.gold>=80){p.gold-=80;p.atk+=8;sync();toast('Đã mua Đại kiếm thép!')}else toast('Chưa đủ vàng')};
+document.getElementById('buyArmor').onclick=()=>{if(p.gold>=100){p.gold-=100;p.def+=7;sync();toast('Đã mua Giáp bóng đêm!')}else toast('Chưa đủ vàng')};
+document.getElementById('upgrade').onclick=()=>{if(p.gold>=50){p.gold-=50;p.atk+=3;sync();toast('Sức mạnh tăng!')}else toast('Chưa đủ vàng')};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')moveL=true;if(e.key==='ArrowRight'||e.key==='d')moveR=true;if(e.key===' '&&p.y>=H-96)p.vy=-12;if(e.key==='j')hit(p.atk)});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')moveL=false;if(e.key==='ArrowRight'||e.key==='d')moveR=false});
+draw();sync();
+})();
+</script></body></html>
